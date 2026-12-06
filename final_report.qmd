@@ -1,0 +1,147 @@
+---
+title: "Lessons from a Five-Year Personal Dive Log"
+subtitle: "An exploration of 145 dives in St. Croix, Fiji, South Florida, and Bimini, 2021 to 2026"
+author: "Emerson Dresser" 
+format:
+  pdf:
+    documentclass: article
+    geometry: margin=1in
+    echo: false
+    warning: false
+    message: false
+fig-align: center
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+
+# Load data
+dive_data_clean <- read_rds("data/processed/dive_data_clean.rds")
+
+# Summary stats for inline code
+n_dives <- nrow(dive_data_clean)
+n_regions <- n_distinct(dive_data_clean$region)
+n_areas <- n_distinct(dive_data_clean$area)
+n_sites <- n_distinct(dive_data_clean$site)
+n_vars <- ncol(dive_data_clean)
+
+first_year <- year(min(dive_data_clean$date))
+last_year <- year(max(dive_data_clean$date))
+
+time_range <- range(dive_data_clean$dive_min)
+depth_range <- range(dive_data_clean$max_depth)
+total_hours <- max(dive_data_clean$total_dive_hours)
+n_missing_air <- sum(is.na(dive_data_clean$psi_per_min))
+
+# Most visited site and region
+most_visited_site <- dive_data_clean |>
+  count(site, sort = TRUE) |>
+  slice(1)
+
+region_counts <- dive_data_clean |>
+  count(region, sort = TRUE)
+
+
+```
+
+# Introduction
+
+Many dive industry professionals recommend keeping a personal dive log to document experience, but a dive log can also function as a dataset. A detailed log tracks total dives and hours, shows how air consumption changes over time, and records how gear, weight, exposure protection, and conditions all affect a dive. 
+
+This report explores a log of `r n_dives` dives accrued across `r n_regions` regions (USVI, Fiji, Bahamas, and South Florida) over five years, looking at where the dives took place, how deep they were, and how air consumption relates to dive time and depth. It shows how I accumulated `r total_hours` hours underwater from my initial open water certification in 2021 through receiving an AAUS scientific diver authorization in 2026 from the University of Miami. 
+
+Air consumption tends to improve with experience, and many divers use a log to loosely track how it changes over time. However, these analyses are difficult to interpret. Effort, equipment, and the nature of the dive create noise and confounding factors, especially when average depth and whether the dive was recreational or work-related are not logged or standardized over time. Because of this, this report only describes general patterns observed in the log. 
+
+
+# Objective
+
+The objective of this project is to explore my personal dive log by looking at how dive time has accumulated across time and space, and how air consumption relates to dive time and maximum depth. The report asks three questions: 
+
+1.	How has my dive time accumulated since I started logging dives in 2021?
+2.	Where have my dives taken place, and how does depth differ by region?
+3.	How does air consumption change with dive time and maximum depth?
+
+This is an exploratory analysis of a personal log that describes general patterns. It does not test any specific hypotheses. 
+
+
+# Data sources
+
+The data used in this report come from `dresser_dive_log.csv`, a personal dive log that I entered by hand into Excel after each dive day and exported as a CSV. Each row is one dive. The log contains `r nrow(dive_data_clean)` dives from `r year(min(dive_data_clean$date))` to `r year(max(dive_data_clean$date))`, collected across `r n_distinct(dive_data_clean$region)` regions, `r n_distinct(dive_data_clean$area)` areas, and `r n_distinct(dive_data_clean$site)` sites in the United States (the U.S. Virgin Islands and Florida), Fiji, and the Bahamas. 
+
+The raw log includes 14 variables: dive number, dive date, dive location, dive time (hours and minutes), cumulative dive time (hours), maximum depth (feet), surface and bottom water temperature (degrees Fahrenheit), starting and ending tank pressure (PSI), weight carried (pounds), wetsuit type (none, 4/3 mm, or 5 mm), oxygen fraction of gas in the cylinder, and a comments column. Dive times range from `r min(dive_data_clean$dive_min)` to `r max(dive_data_clean$dive_min)` minutes, and maximum depths range from `r min(dive_data_clean$max_depth)` to `r max(dive_data_clean$max_depth)` feet. Temperatures and tank pressures were not recorded for every dive, so `r sum(is.na(dive_data_clean$psi_per_min))` dives have no air consumption value. 
+
+
+# Data processing
+
+The dive log was read from the project's raw data folder `data/raw/dresser_dive_log.csv`, and processed to clean the data and create new columns for this analysis. The comments column was dropped and column names were standardized. Dates were converted to date format, and dive time was converted from hours and minutes to minutes (`dive_min`). Three columns were calculated with mutation: air consumed (`air_consumed`, starting minus ending tank pressure in PSI), air consumed in PSI per minute (`psi_per_min`), and the difference between surface and bottom temperature in degrees Fahrenheit (`temp_diff`). The locations in the raw log were grouped into `r n_distinct(dive_data_clean$area)` areas, `r n_distinct(dive_data_clean$region)` regions, and `r n_distinct(dive_data_clean$site)` sites, effectively replacing the original location column. The processed dataset has `r ncol(dive_data_clean)` variables and was saved as a .rds file. 
+
+For the site map, coordinates for each site were picked in Google Maps and joined to the dive data by site name. This was then converted to a simple features (sf) object using the WGS84 coordinate reference system (EPSG:4326). Layers for St. Croix were acquired from the U.S. Census Bureau using the `tigris` package. Site-level dive counts were calculated by grouping observations by site, and dives without tank pressures were left out of the air consumption plot. 
+
+# Main Findings
+
+Dives were logged at `r n_distinct(dive_data_clean$site)` sites across `r n_distinct(dive_data_clean$region)` regions. The most visited site was `r names(which.max(table(dive_data_clean$site)))` with `r max(table(dive_data_clean$site))` dives, and the U.S. Virgin Islands accounted for `r sum(dive_data_clean$region == "USVI")` of the `r nrow(dive_data_clean)` dives (@fig-st-croix). South Florida had `r sum(dive_data_clean$region == "South Florida")` dives, Fiji had `r sum(dive_data_clean$region == "Fiji")`, and the Bahamas had `r sum(dive_data_clean$region == "Bahamas")`.
+
+Dive time accumulated periodically as opposed to a steady rate, reaching `r max(dive_data_clean$total_dive_hours)` hours by `r year(max(dive_data_clean$date))` (@fig-dive-hours). The steepest increases came in 2023 and 2024, a majority of which were working dives in in St. Croix, USVI. No dives were logged in 2025.
+
+Air consumed increased with dive time and depth (@fig-air-depth). Because the log does not record conditions, work load, or bature of the dive, these patterns are descriptive only. 
+
+Maximum depth differed by region (@fig-depth-region). Dives in the U.S. Virgin Islands, South Florida, and the Bahamas were mostly shallow, while the six dives in Fiji were much deeper, with a median of `r median(dive_data_clean$max_depth[dive_data_clean$region == "Fiji"])` feet. Across all regions, `r round(100 * mean(dive_data_clean$max_depth <= 40))`% of dives were 40 feet or shallower.
+
+![Dive locations around St. Croix, U.S. Virgin Islands. Circle size is proportional to the number of dives logged at each site.](results/img/st_croix_dive_sites.png){#fig-st-croix width=80% fig-align="center" fig-pos="H"}
+
+
+```{r}
+#| label: fig-dive-hours
+#| fig-cap: "Cumulative dive time, 2021 to 2026. The line shows total hours underwater to date."
+#| fig-width: 5
+#| fig-height: 3
+#| fig-pos: "H"
+
+ggplot(dive_data_clean, aes(x = date, y = total_dive_hours)) +
+  geom_line() +
+  theme_bw() +
+  labs(x = "Date",
+       y = "Total dive time (hours)")
+```
+
+
+```{r}
+#| label: fig-air-depth
+#| fig-cap: "Air consumed and dive time. Each point is one dive, colored by maximum depth (feet). Dives without tank pressures are not shown."
+#| fig-width: 7
+#| fig-height: 4
+#| fig-pos: "H"
+
+ggplot(dive_data_clean, aes(x = dive_min, y = air_consumed, color = max_depth)) +
+  geom_point(size = 2, alpha = 0.8) +
+  scale_color_viridis_c(name = "Maximum depth (ft)", option = "mako") +
+  theme_bw() +
+  labs(x = "Dive time (minutes)",
+       y = "Air consumed (PSI)")
+
+```
+
+
+```{r}
+#| label: fig-depth-region
+#| fig-cap: "Distribution of maximum dive depth (feet) in each region. Each panel is one region, and bar height is the number of dives in each depth range."
+#| fig-width: 5
+#| fig-height: 3
+#| fig-pos: "H"
+
+ggplot(dive_data_clean, aes(x = max_depth)) +
+  geom_histogram(binwidth = 10, fill = "steelblue", color = "white") +
+  facet_wrap(~region) +
+  theme_bw() +
+  labs(x = "Maximum depth (ft)",
+       y = "Number of dives")
+
+```
+
+
+# References
+
+Dresser, E. (2021 to 2026). dresser_dive_log.csv. Personal dive log, hand-entered in Excel and exported as a CSV. Available in this repository at `data/raw/dresser_dive_log.csv`
