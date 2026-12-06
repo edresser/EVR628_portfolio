@@ -52,3 +52,6 @@ This project uses my personal dive log data to visualize trends over the past fi
   - `area` - Character - Where the dive took place: `"St. Croix"`, `"Viti Levu"`, `"Taveuni"`, `"Bimini"`, `"Miami"`, `"Key Biscayne"` or `"Dania Beach"`
   - `region` - Character - Larger grouping of `area` to encompass countries, states, territories: `"USVI"`, `"Fiji"`, `"Bahamas"`, or `"South Florida"`
   - `site` - Character - Specific dive site, e.g. "Buck Island", "Cane Bay", or "Frederiksted Pier". For areas outside St. Croix the site is the same as area
+
+## Final Report 
+[Final Report (PDF)](final_report.pdf)
