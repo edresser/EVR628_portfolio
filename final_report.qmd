@@ -144,4 +144,4 @@ ggplot(dive_data_clean, aes(x = max_depth)) +
 
 # References
 
-Dresser, E. (2021 to 2026). dresser_dive_log.csv. Personal dive log, hand-entered in Excel and exported as a CSV. Available in this repository at `data/raw/dresser_dive_log.csv`
+Dresser, E. (2021 to 2026). dresser_dive_log.csv. Available in this repository through `data/raw/dresser_dive_log.csv`
