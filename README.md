@@ -2,7 +2,7 @@
 
 ## Emerson Dresser
 
-This project uses my personal dive log data to analyze and visualize trends over the past five years. The objective is to clean the data I have logged over time and then use it to understand how I have progressed. The log starts in 2021, with the beginning of my dive career and ends in 2026 after receiving an AAUS authorization. 
+This project uses my personal dive log data to visualize trends over the past five years. The objective is to clean the data I have logged over time and then use it to understand how I have progressed. The log starts in 2021, with the beginning of my dive career and ends in 2026 after receiving an AAUS authorization. 
 
 ## Data Sources
 
